@@ -24,11 +24,11 @@ class Settings(BaseSettings):
     # --- LLM / Embedding 服务商 ---
     deepseek_api_key: str
     deepseek_base_url: str = "https://api.deepseek.com"
-    siliconflow_api_key: str
+    siliconflow_api_key: str = ""
     siliconflow_base_url: str = "https://api.siliconflow.cn/v1"
 
     # --- 向量库 ---
-    chroma_persist_dir: str = "./chroma_data"
+    qdrant_persist_dir: str = "./qdrant_data"
 
     # --- 安全 ---
     jwt_secret_key: (

@@ -3,6 +3,6 @@
 __pycache__/
 *.pyc
 logs/
-chroma_data/
+qdrant_data/
 .idea/
 .vscode/
