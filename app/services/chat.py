@@ -5,7 +5,14 @@ import json
 from time import monotonic
 
 from loguru import logger
-from openai import AsyncOpenAI
+from openai import (
+    APIConnectionError,
+    APITimeoutError,
+    AsyncOpenAI,
+    AuthenticationError,
+    PermissionDeniedError,
+    RateLimitError,
+)
 from sqlalchemy import select
 
 from app.config import get_settings
@@ -35,6 +42,23 @@ def usage_with_estimated_cost(usage: dict | None) -> dict | None:
     ) / 1_000_000
     result["estimated_cost_cny"] = round(cost, 8)
     return result
+
+
+def public_stream_error(exc: Exception, stage: str) -> str:
+    """把上游异常转换成不泄露密钥、但用户可以行动的提示。"""
+    detail = str(exc).lower()
+    provider = "SiliconFlow Embedding" if stage == "embedding" else "DeepSeek"
+    if "balance is insufficient" in detail or "insufficient balance" in detail:
+        return f"{provider} 账户余额不足，请联系管理员充值或更换可用的 API Key 后重试。"
+    if isinstance(exc, (AuthenticationError, PermissionDeniedError)):
+        return f"{provider} 拒绝访问，请联系管理员检查 API Key、账户权限和可用模型。"
+    if isinstance(exc, RateLimitError):
+        return f"{provider} 当前请求过多，请稍后重试。"
+    if isinstance(exc, (APIConnectionError, APITimeoutError)):
+        return f"{provider} 暂时无法连接，请稍后重试。"
+    if stage == "retrieval":
+        return "知识库检索服务暂时不可用，请稍后重试。"
+    return "回答生成失败，请稍后重试。"
 
 
 class DeepSeekClient:
@@ -258,10 +282,12 @@ class ChatService:
         usage: dict | None = None
         latency_ms = 0
         first_token_seen = False
+        stage = "embedding"
         try:
             history = await self._question_history(conversation_id)
             retrieval_question = await llm.rewrite_question(question, history)
             query_vector = await embedding.embed_query(retrieval_question)
+            stage = "retrieval"
             hits = await store.search(query_vector, top_k=settings.retrieval_top_k)
             hits = [hit for hit in hits if hit.score >= settings.retrieval_min_score]
             citations = await self._citations(hits)
@@ -284,6 +310,7 @@ class ChatService:
             contexts = [
                 (f"S{index}", hit.content) for index, hit in enumerate(hits, start=1)
             ]
+            stage = "generation"
             async for token, chunk_usage in llm.stream_answer(question, contexts):
                 if chunk_usage is not None:
                     usage = chunk_usage
@@ -307,7 +334,12 @@ class ChatService:
                 latency_ms=latency_ms,
                 usage=usage,
             )
-            await self._alert_if_budget_exceeded()
+            try:
+                await self._alert_if_budget_exceeded()
+            except Exception:
+                logger.exception(
+                    "月度预算检查失败，不影响本次回答: message_id={}", message_id
+                )
             yield sse("done", {"latency_ms": latency_ms, "usage": usage})
         except asyncio.CancelledError:
             await self._finish(
@@ -323,9 +355,16 @@ class ChatService:
             raise
         except Exception as exc:
             logger.exception("回答生成失败: message_id={}", message_id)
+            public_message = public_stream_error(exc, stage)
+            partial_answer = "".join(answer_parts).strip()
+            failed_content = (
+                f"{partial_answer}\n\n（回答中断：{public_message}）"
+                if partial_answer
+                else public_message
+            )
             await self._finish(
                 message_id,
-                content="".join(answer_parts),
+                content=failed_content,
                 citations=citations,
                 rejected=False,
                 latency_ms=latency_ms,
@@ -333,7 +372,7 @@ class ChatService:
                 status=MessageStatus.FAILED,
                 error=str(exc),
             )
-            yield sse("error", {"message": "回答生成失败，请稍后重试"})
+            yield sse("error", {"message": public_message})
         finally:
             await embedding.close()
             await store.close()
