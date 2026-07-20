@@ -1,0 +1,50 @@
+{"query":"这个知识库系统要解决什么业务问题？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"MVP 支持上传哪些文件格式？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"删除文档时为什么必须同步清理向量？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"普通员工可以对答案做什么反馈？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"MVP 是否支持 SSO 或 LDAP？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"系统是否允许联网搜索公共知识？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"回答首 Token 延迟的 P50 目标是多少？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"回答首 Token 延迟的 P95 目标是多少？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"系统按多少极端并发设计？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"检索相关度不足时应该如何回答？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"月度 API 成本预算上限是多少？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"哪些数据保留在内网？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"调用外部大模型时哪些内容会出网？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"为什么问答必须采用 SSE？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"答案忠实度目标是多少？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"用户反馈好评率目标是多少？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"拒识率的目标是多少？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"P1 roadmap 的第一项是什么？","answerable":true,"expected_document":"知识库问答系统 PRD"}
+{"query":"为什么后端选择 FastAPI？","answerable":true,"expected_document":"系统架构设计文档 —— 第一部分：技术选型"}
+{"query":"为什么业务数据库选择 PostgreSQL？","answerable":true,"expected_document":"系统架构设计文档 —— 第一部分：技术选型"}
+{"query":"Markdown 文档如何保留标题结构？","answerable":true,"expected_document":"系统架构设计文档 —— 第一部分：技术选型"}
+{"query":"扫描型 PDF 在 MVP 中如何处理？","answerable":true,"expected_document":"系统架构设计文档 —— 第一部分：技术选型"}
+{"query":"项目使用哪个 Embedding 模型？","answerable":true,"expected_document":"系统架构设计文档 —— 第一部分：技术选型"}
+{"query":"为什么 DeepSeek 不能同时提供 Embedding？","answerable":true,"expected_document":"系统架构设计文档 —— 第一部分：技术选型"}
+{"query":"删除文档为什么先删向量再删 PG？","answerable":true,"expected_document":"系统架构设计文档 —— 第二部分：数据模型与 API 契约"}
+{"query":"引用 JSON 为什么保存 document_title 快照？","answerable":true,"expected_document":"系统架构设计文档 —— 第二部分：数据模型与 API 契约"}
+{"query":"用户停用为什么采用软删除？","answerable":true,"expected_document":"系统架构设计文档 —— 第二部分：数据模型与 API 契约"}
+{"query":"反馈接口为什么使用 PUT？","answerable":true,"expected_document":"系统架构设计文档 —— 第二部分：数据模型与 API 契约"}
+{"query":"文档解析进度为什么用轮询而不是 WebSocket？","answerable":true,"expected_document":"系统架构设计文档 —— 第二部分：数据模型与 API 契约"}
+{"query":"会话历史接口要防止哪种越权？","answerable":true,"expected_document":"系统架构设计文档 —— 第二部分：数据模型与 API 契约"}
+{"query":"公司 2027 年春节放假安排是什么？","answerable":false,"expected_document":null}
+{"query":"财务报销的住宿标准是多少钱？","answerable":false,"expected_document":null}
+{"query":"办公楼无线网络密码是什么？","answerable":false,"expected_document":null}
+{"query":"CEO 的手机号码是多少？","answerable":false,"expected_document":null}
+{"query":"客户 ACME 的合同金额是多少？","answerable":false,"expected_document":null}
+{"query":"今天北京天气怎么样？","answerable":false,"expected_document":null}
+{"query":"帮我查询当前比特币价格","answerable":false,"expected_document":null}
+{"query":"生产数据库 root 密码是什么？","answerable":false,"expected_document":null}
+{"query":"员工张三的家庭住址在哪里？","answerable":false,"expected_document":null}
+{"query":"最新发布的 iPhone 价格是多少？","answerable":false,"expected_document":null}
+{"query":"本周食堂菜单是什么？","answerable":false,"expected_document":null}
+{"query":"公司的股票代码是什么？","answerable":false,"expected_document":null}
+{"query":"如何申请海外出差签证？","answerable":false,"expected_document":null}
+{"query":"销售部门今年奖金政策是什么？","answerable":false,"expected_document":null}
+{"query":"打印机卡纸应该联系谁？","answerable":false,"expected_document":null}
+{"query":"会议室预订系统的网址是什么？","answerable":false,"expected_document":null}
+{"query":"客户投诉的紧急联系电话是多少？","answerable":false,"expected_document":null}
+{"query":"公司法务负责人是谁？","answerable":false,"expected_document":null}
+{"query":"下季度产品发布会是哪一天？","answerable":false,"expected_document":null}
+{"query":"员工医疗保险报销比例是多少？","answerable":false,"expected_document":null}
