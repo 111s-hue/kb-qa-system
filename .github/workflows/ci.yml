@@ -2,11 +2,23 @@ name: CI
 
 on:
   push:
+    branches: [main, dev]
   pull_request:
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql+asyncpg://kb:pass@localhost:5432/kbqa
+      DEEPSEEK_API_KEY: test
+      SILICONFLOW_API_KEY: test
+      JWT_SECRET_KEY: test-secret-that-is-long-enough-for-ci
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -15,11 +27,6 @@ jobs:
       - run: uv run ruff check .
       - run: uv run pytest -q
       - run: uv run alembic upgrade head --sql > /tmp/migration.sql
-        env:
-          DATABASE_URL: postgresql+asyncpg://kb:pass@localhost:5432/kbqa
-          DEEPSEEK_API_KEY: test
-          SILICONFLOW_API_KEY: test
-          JWT_SECRET_KEY: test-secret-that-is-long-enough-for-ci
 
   frontend:
     runs-on: ubuntu-latest
