@@ -23,7 +23,7 @@ class FakeStore:
         self.calls: list[dict] = []  # 记录每次方法调用
         self._data: dict[str, dict] = {}  # vector_id -> {vector, content, metadata}
 
-    def delete_by_document(self, document_id: int) -> None:
+    async def delete_by_document(self, document_id: int) -> None:
         self.calls.append({"method": "delete_by_document", "document_id": document_id})
         # 实际删除
         to_delete = [
@@ -34,7 +34,9 @@ class FakeStore:
         for vid in to_delete:
             del self._data[vid]
 
-    def add_chunks(self, vector_ids, vectors, contents, metadatas) -> None:
+    async def add_chunks(
+        self, vector_ids, vectors, contents, metadatas, *, active=False
+    ) -> None:
         self.calls.append(
             {
                 "method": "add_chunks",
@@ -131,13 +133,13 @@ class TestIngestionService:
 
         # 断言 2: 最终数据不重复（与第一次入库后的数量相同）
         final_count = fake_store.count_by_document(doc_id)
-        assert (
-            final_count == count2
-        ), f"数据不应重复: 期望 {count2} 条，实际 {final_count} 条"
+        assert final_count == count2, (
+            f"数据不应重复: 期望 {count2} 条，实际 {final_count} 条"
+        )
         # 由于文件内容相同，两次 ingest 的 chunk 数应该相同
         assert count1 == count2, "同一文件两次解析应该得到相同数量的 chunk"
 
         # 断言 3: 总数据量也只有 count2 条（没有残留旧数据）
-        assert (
-            fake_store.count() == count2
-        ), f"总数据量应为 {count2}，实际 {fake_store.count()}"
+        assert fake_store.count() == count2, (
+            f"总数据量应为 {count2}，实际 {fake_store.count()}"
+        )

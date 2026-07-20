@@ -15,7 +15,10 @@ class PdfParser:
     MIN_TEXT_LENGTH = 50  # 全文提取文本少于此值，判定为扫描件/图片型 PDF
 
     def parse(self, file_path: Path) -> list[Block]:
-        md_text = pymupdf4llm.to_markdown(str(file_path))
+        pages = pymupdf4llm.to_markdown(
+            str(file_path), page_chunks=True, show_progress=False
+        )
+        md_text = "\n".join(page["text"] for page in pages)
 
         if len(md_text.strip()) < self.MIN_TEXT_LENGTH:
             # 对应架构文档的处理边界：扫描件 MVP 阶段拒绝入库
@@ -24,9 +27,15 @@ class PdfParser:
                 "该 PDF 无文字层（疑似扫描件），当前版本不支持，请上传文字版 PDF"
             )
 
-        tmp = file_path.with_suffix(".converted.md")
-        try:
-            tmp.write_text(md_text, encoding="utf-8")
-            return MarkdownParser().parse(tmp)
-        finally:
-            tmp.unlink(missing_ok=True)  # 无论成败都清理临时文件
+        parser = MarkdownParser()
+        blocks: list[Block] = []
+        heading_stack: list[str] = []
+        for page in pages:
+            blocks.extend(
+                parser.parse_text(
+                    page["text"],
+                    page_number=int(page["metadata"]["page"]),
+                    heading_stack=heading_stack,
+                )
+            )
+        return blocks

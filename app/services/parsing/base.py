@@ -13,6 +13,9 @@ class Block:
 
     text: str
     heading_path: list[str] = field(default_factory=list)
+    page_number: int | None = None
+    start_line: int | None = None
+    end_line: int | None = None
 
 
 class DocumentParser(Protocol):
