@@ -2,11 +2,11 @@ from time import monotonic
 
 from fastapi import APIRouter, Query
 from fastapi.responses import Response, StreamingResponse
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 
 from app.core.auth import CsrfProtected, CurrentUser, DbSession
 from app.core.errors import AppError
-from app.models import Conversation, Message
+from app.models import Conversation, Feedback, Message
 from app.schemas.chat import (
     ConversationCreate,
     ConversationRead,
@@ -86,16 +86,29 @@ async def list_messages(
         )
         or 0
     )
-    items = (
-        await db.scalars(
-            select(Message)
+    rows = (
+        await db.execute(
+            select(Message, Feedback.rating, Feedback.comment)
+            .outerjoin(
+                Feedback,
+                and_(
+                    Feedback.message_id == Message.id,
+                    Feedback.user_id == user.id,
+                ),
+            )
             .where(Message.conversation_id == conversation_id)
             .order_by(Message.id)
             .offset((page - 1) * page_size)
             .limit(page_size)
         )
     ).all()
-    return Page(items=list(items), total=total, page=page, page_size=page_size)
+    items = [
+        MessageRead.model_validate(message).model_copy(
+            update={"feedback_rating": rating, "feedback_comment": comment}
+        )
+        for message, rating, comment in rows
+    ]
+    return Page(items=items, total=total, page=page, page_size=page_size)
 
 
 @router.post("/{conversation_id}/messages")
