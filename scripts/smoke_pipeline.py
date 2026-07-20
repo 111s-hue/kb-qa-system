@@ -30,10 +30,12 @@ async def main() -> None:
     print("[2/3] 查询嵌入完成")
 
     # 检索
-    results = store.search(q_vec, top_k=3)
+    results = await store.search(q_vec, top_k=3)
     print("[3/3] 检索 top3:")
     for r in results:
         print(f"  score={r.score:.4f} | [{r.heading_path}] | {r.content[:60]}…")
+    await embedding.close()
+    await store.close()
 
 
 if __name__ == "__main__":

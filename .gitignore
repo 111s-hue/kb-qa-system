@@ -6,3 +6,11 @@ logs/
 qdrant_data/
 .idea/
 .vscode/
+.uv-cache/
+.npm-cache/
+uploads/
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
+*.tsbuildinfo
+.wheel-test/

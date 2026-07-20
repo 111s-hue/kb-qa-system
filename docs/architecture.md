@@ -1,5 +1,7 @@
 # 系统架构设计文档 —— 第一部分：技术选型
 
+> 2026-07-18 实施更新：早期 ChromaDB 方案因本机原生依赖故障已迁移为 Qdrant；MVP 生产实现使用独立 Qdrant Server + `AsyncQdrantClient`，入库任务使用 Redis Streams + Taskiq worker，前端采用 React + TypeScript + Ant Design。下文 ChromaDB 内容保留为原始选型记录，当前实现以 README 和代码为准。
+
 > 版本：v1.0（两轮评审后定稿）
 > 关联文档：PRD v1.1
 > 选型原则：以 PRD 的规模假设（50 人团队、并发 25、月预算 500 元）为标尺，拒绝过度设计；每项选型必须写明排除项与已知短板。

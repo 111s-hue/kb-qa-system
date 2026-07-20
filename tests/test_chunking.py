@@ -18,7 +18,7 @@ def test_long_text_is_split_with_overlap():
     for i in range(len(chunks) - 1):
         prev, curr = chunks[i].content, chunks[i + 1].content
         # 前一块的最后100字符 == 后一块的前100字符，重叠才算真的存在
-        assert prev[-100:] == curr[:100], f"第{i}块和第{i+1}块之间没有重叠"
+        assert prev[-100:] == curr[:100], f"第{i}块和第{i + 1}块之间没有重叠"
 
 
 def test_different_headings_never_mix():
@@ -43,9 +43,9 @@ def test_different_headings_never_mix():
 
     # 提示3：顺便断言每个 chunk 的 heading_path 是正确的那一个
     heading_paths = [chunk.heading_path for chunk in chunks]
-    assert (
-        "第一章" in heading_paths
-    ), f"缺少 heading_path='第一章'，实际: {heading_paths}"
-    assert (
-        "第二章" in heading_paths
-    ), f"缺少 heading_path='第二章'，实际: {heading_paths}"
+    assert "第一章" in heading_paths, (
+        f"缺少 heading_path='第一章'，实际: {heading_paths}"
+    )
+    assert "第二章" in heading_paths, (
+        f"缺少 heading_path='第二章'，实际: {heading_paths}"
+    )
