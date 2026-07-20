@@ -48,6 +48,8 @@ export interface MessageItem {
   citations?: Citation[];
   is_rejected: boolean;
   latency_ms?: number;
+  feedback_rating?: "helpful" | "wrong";
+  feedback_comment?: string | null;
   created_at: string;
 }
 

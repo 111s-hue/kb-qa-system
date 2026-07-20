@@ -5,7 +5,7 @@ from app.core.auth import CsrfProtected, CurrentUser, DbSession
 from app.core.errors import AppError
 from app.models import CitationClick, Conversation, Feedback, Message
 from app.schemas.common import StatusResponse
-from app.schemas.feedback import CitationClickCreate, FeedbackUpsert
+from app.schemas.feedback import CitationClickCreate, FeedbackRead, FeedbackUpsert
 
 
 router = APIRouter(prefix="/api/messages", tags=["feedback"])
@@ -23,14 +23,14 @@ async def _owned_assistant_message(
     return message
 
 
-@router.put("/{message_id}/feedback", response_model=StatusResponse)
+@router.put("/{message_id}/feedback", response_model=FeedbackRead)
 async def upsert_feedback(
     message_id: int,
     payload: FeedbackUpsert,
     user: CurrentUser,
     _csrf: CsrfProtected,
     db: DbSession,
-) -> StatusResponse:
+) -> FeedbackRead:
     await _owned_assistant_message(message_id, user.id, db)
     feedback = await db.scalar(
         select(Feedback).where(
@@ -43,7 +43,7 @@ async def upsert_feedback(
     feedback.rating = payload.rating
     feedback.comment = payload.comment
     await db.commit()
-    return StatusResponse(status="ok")
+    return FeedbackRead(rating=feedback.rating, comment=feedback.comment)
 
 
 @router.post(
