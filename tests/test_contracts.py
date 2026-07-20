@@ -3,7 +3,7 @@ import json
 import app.models  # noqa: F401
 from app.core.database import Base
 from app.main import app
-from app.services.chat import sse, usage_with_estimated_cost
+from app.services.chat import public_stream_error, sse, usage_with_estimated_cost
 
 
 def test_all_mvp_tables_are_registered():
@@ -45,3 +45,12 @@ def test_usage_cost_is_persistable(monkeypatch):
     )
     assert usage is not None
     assert usage["estimated_cost_cny"] == 2.0
+
+
+def test_embedding_balance_error_is_actionable_and_does_not_expose_key():
+    message = public_stream_error(
+        RuntimeError("Sorry, your account balance is insufficient"), "embedding"
+    )
+    assert "SiliconFlow Embedding" in message
+    assert "余额不足" in message
+    assert "API Key" in message
