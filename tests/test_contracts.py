@@ -23,6 +23,8 @@ def test_openapi_contains_required_routes():
     assert "/api/documents" in paths
     assert "/api/conversations/{conversation_id}/messages" in paths
     assert "/api/messages/{message_id}/feedback" in paths
+    assert "/api/feedback" in paths
+    assert "/api/feedback/summary" in paths
     assert "/api/health/ready" in paths
 
 
@@ -36,6 +38,13 @@ def test_feedback_contract_returns_persisted_selection():
         "responses"
     ]["200"]["content"]["application/json"]["schema"]
     assert response_schema["$ref"].endswith("/FeedbackRead")
+
+    admin_item_properties = schema["components"]["schemas"]["FeedbackAdminRead"][
+        "properties"
+    ]
+    assert {"username", "rating", "question", "answer", "comment"}.issubset(
+        admin_item_properties
+    )
 
 
 def test_sse_event_is_valid_utf8_json_frame():

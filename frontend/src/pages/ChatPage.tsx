@@ -557,6 +557,7 @@ export default function ChatPage() {
       </Modal>
 
       <Modal
+        className="feedback-modal"
         title="这条回答哪里有问题？"
         open={wrongFeedback !== undefined}
         okText="提交反馈"

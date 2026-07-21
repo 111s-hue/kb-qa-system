@@ -20,3 +20,11 @@ body { margin: 0; min-width: 1120px; }
 .message-row { display: flex; margin-bottom: 20px; }.message-row.user { justify-content: flex-end; }.message-bubble { max-width: 82%; padding: 14px 17px; border-radius: 16px; background: #f2f5fa; }.message-row.user .message-bubble { background: #eaf4ff; color: #183b61; border: 1px solid #cfe4ff; border-bottom-right-radius: 4px; box-shadow: 0 5px 16px #2563eb12; }.message-row.assistant .message-bubble { border-bottom-left-radius: 4px; }.message-bubble p { margin: 0; white-space: pre-wrap; color: inherit; }.user-message-actions { display: flex; justify-content: flex-end; border-top: 1px solid #cfe1f5; margin-top: 9px; padding-top: 4px; }.user-message-actions .ant-btn { color: #46739f; padding-inline: 6px; }.user-message-actions .ant-btn:hover { color: #175da5 !important; background: #dcecff !important; }.citations { margin-top: 14px; }.answer-meta { border-top: 1px solid #e4e8ef; margin-top: 12px; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; }
 .composer { margin: 0 max(24px, 8%) 22px; padding: 10px; border: 1px solid #dfe5ef; border-radius: 14px; display: flex; align-items: flex-end; gap: 10px; box-shadow: 0 8px 30px #1e3a5f12; }.composer textarea { border: 0 !important; box-shadow: none !important; resize: none; }.source-snippet { margin-top: 20px; padding: 18px; background: #f6f8fc; border-radius: 12px; white-space: pre-wrap; line-height: 1.8; }
 .source-neighbor { padding: 12px; background: #fafbfc; border-left: 3px solid #d6deea; color: #667085; white-space: pre-wrap; max-height: 160px; overflow: auto; }
+.feedback-modal .ant-modal-footer { margin-top: 48px; }
+.feedback-summary-row { margin-bottom: 20px; }
+.feedback-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.feedback-cell-text { margin-bottom: 0 !important; }
+.feedback-load-error { margin-bottom: 16px; }
+.feedback-detail { width: 100%; }
+.feedback-detail-block { margin-top: 8px; padding: 14px 16px; border-radius: 10px; background: #f6f8fc; white-space: pre-wrap; line-height: 1.7; }
+.feedback-comment-block { border-left: 3px solid #ef4444; }
