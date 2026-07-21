@@ -4,6 +4,7 @@ import { useAuth } from "./auth";
 import Shell from "./components/Shell";
 import ChatPage from "./pages/ChatPage";
 import DocumentsPage from "./pages/DocumentsPage";
+import FeedbackPage from "./pages/FeedbackPage";
 import LoginPage from "./pages/LoginPage";
 import UsersPage from "./pages/UsersPage";
 
@@ -19,6 +20,7 @@ export default function RootApp() {
     <Route element={<Protected />}>
       <Route path="/chat/:conversationId?" element={<ChatPage />} />
       <Route path="/admin/documents" element={<DocumentsPage />} />
+      <Route path="/admin/feedback" element={<FeedbackPage />} />
       <Route path="/admin/users" element={<UsersPage />} />
       <Route path="/" element={<Navigate to="/chat" replace />} />
     </Route>
