@@ -1,4 +1,4 @@
-import { DatabaseOutlined, LogoutOutlined, MessageOutlined, TeamOutlined } from "@ant-design/icons";
+import { CommentOutlined, DatabaseOutlined, LogoutOutlined, MessageOutlined, TeamOutlined } from "@ant-design/icons";
 import { Avatar, Button, Layout, Menu, Space, Typography } from "antd";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
@@ -12,6 +12,7 @@ export default function Shell() {
     { key: "/chat", icon: <MessageOutlined />, label: "知识问答" },
     ...(user?.role === "admin" ? [
       { key: "/admin/documents", icon: <DatabaseOutlined />, label: "文档管理" },
+      { key: "/admin/feedback", icon: <CommentOutlined />, label: "反馈管理" },
       { key: "/admin/users", icon: <TeamOutlined />, label: "用户管理" },
     ] : []),
   ];

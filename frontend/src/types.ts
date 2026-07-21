@@ -48,6 +48,8 @@ export interface MessageItem {
   citations?: Citation[];
   is_rejected: boolean;
   latency_ms?: number;
+  feedback_rating?: "helpful" | "wrong";
+  feedback_comment?: string | null;
   created_at: string;
 }
 
@@ -56,6 +58,28 @@ export interface Conversation {
   title: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface FeedbackAdminItem {
+  id: number;
+  message_id: number;
+  conversation_id: number;
+  conversation_title: string;
+  user_id: number;
+  username: string;
+  rating: "helpful" | "wrong";
+  comment?: string | null;
+  question: string;
+  answer: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FeedbackSummary {
+  total: number;
+  helpful: number;
+  wrong: number;
+  helpful_rate: number;
 }
 
 export interface ChunkContext {

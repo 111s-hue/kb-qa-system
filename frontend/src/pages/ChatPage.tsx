@@ -1,6 +1,8 @@
 import {
+  DislikeOutlined,
   EditOutlined,
   FileTextOutlined,
+  LikeOutlined,
   PlusOutlined,
   ReloadOutlined,
   SendOutlined,
@@ -32,6 +34,14 @@ import type {
   Page,
 } from "../types";
 
+type FeedbackRating = "helpful" | "wrong";
+
+interface FeedbackResult {
+  status: string;
+  rating: FeedbackRating;
+  comment: string | null;
+}
+
 export default function ChatPage() {
   const { conversationId } = useParams();
   const currentId = conversationId ? Number(conversationId) : undefined;
@@ -46,6 +56,11 @@ export default function ChatPage() {
   const [sourceContext, setSourceContext] = useState<ChunkContext>();
   const [editingQuestion, setEditingQuestion] = useState<string>();
   const [editedText, setEditedText] = useState("");
+  const [feedbackPendingId, setFeedbackPendingId] = useState<number>();
+  const [wrongFeedback, setWrongFeedback] = useState<{
+    messageId: number;
+    comment: string;
+  }>();
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -215,12 +230,56 @@ export default function ChatPage() {
     }).catch(() => undefined);
   };
 
-  const feedback = async (messageId: number, rating: string) => {
-    await api(`/api/messages/${messageId}/feedback`, {
-      method: "PUT",
-      body: JSON.stringify({ rating }),
-    });
-    toast.success("感谢反馈");
+  const updateFeedbackState = (
+    messageId: number,
+    rating: FeedbackRating,
+    comment?: string | null,
+  ) => {
+    const update = (item: MessageItem) =>
+      item.id === messageId
+        ? {
+            ...item,
+            feedback_rating: rating,
+            feedback_comment: comment || undefined,
+          }
+        : item;
+    setLiveMessages((items) => items.map(update));
+    if (currentId) {
+      client.setQueryData<Page<MessageItem>>(
+        ["messages", currentId],
+        (page) =>
+          page ? { ...page, items: page.items.map(update) } : page,
+      );
+    }
+  };
+
+  const saveFeedback = async (
+    messageId: number,
+    rating: FeedbackRating,
+    comment?: string,
+  ) => {
+    if (feedbackPendingId !== undefined) return;
+    setFeedbackPendingId(messageId);
+    try {
+      const result = await api<FeedbackResult>(
+        `/api/messages/${messageId}/feedback`,
+        {
+          method: "PUT",
+          body: JSON.stringify({ rating, comment: comment?.trim() || null }),
+        },
+      );
+      updateFeedbackState(messageId, result.rating, result.comment);
+      setWrongFeedback(undefined);
+      toast.success(
+        result.rating === "helpful"
+          ? "已标记为有帮助"
+          : "已提交问题反馈",
+      );
+    } catch (error) {
+      toast.error(`反馈提交失败：${(error as Error).message}`);
+    } finally {
+      setFeedbackPendingId(undefined);
+    }
   };
 
   return (
@@ -333,18 +392,48 @@ export default function ChatPage() {
                     <div className="answer-meta">
                       <Space>
                         <Button
-                          type="text"
+                          type={
+                            item.feedback_rating === "helpful"
+                              ? "primary"
+                              : "text"
+                          }
                           size="small"
-                          onClick={() => feedback(item.id, "helpful")}
+                          icon={<LikeOutlined />}
+                          loading={feedbackPendingId === item.id}
+                          disabled={
+                            feedbackPendingId !== undefined &&
+                            feedbackPendingId !== item.id
+                          }
+                          aria-pressed={item.feedback_rating === "helpful"}
+                          onClick={() =>
+                            void saveFeedback(item.id, "helpful")
+                          }
                         >
-                          有帮助
+                          {item.feedback_rating === "helpful"
+                            ? "已选：有帮助"
+                            : "有帮助"}
                         </Button>
                         <Button
-                          type="text"
+                          type={
+                            item.feedback_rating === "wrong"
+                              ? "primary"
+                              : "text"
+                          }
+                          danger={item.feedback_rating === "wrong"}
                           size="small"
-                          onClick={() => feedback(item.id, "wrong")}
+                          icon={<DislikeOutlined />}
+                          disabled={feedbackPendingId !== undefined}
+                          aria-pressed={item.feedback_rating === "wrong"}
+                          onClick={() =>
+                            setWrongFeedback({
+                              messageId: item.id,
+                              comment: item.feedback_comment || "",
+                            })
+                          }
                         >
-                          有误
+                          {item.feedback_rating === "wrong"
+                            ? "已选：有误"
+                            : "有误"}
                         </Button>
                       </Space>
                       {!!item.latency_ms && (
@@ -462,6 +551,41 @@ export default function ChatPage() {
           onChange={(event) => setEditedText(event.target.value)}
           autoSize={{ minRows: 4, maxRows: 10 }}
           maxLength={4000}
+          showCount
+          autoFocus
+        />
+      </Modal>
+
+      <Modal
+        className="feedback-modal"
+        title="这条回答哪里有问题？"
+        open={wrongFeedback !== undefined}
+        okText="提交反馈"
+        cancelText="取消"
+        confirmLoading={feedbackPendingId !== undefined}
+        onOk={() =>
+          wrongFeedback &&
+          void saveFeedback(
+            wrongFeedback.messageId,
+            "wrong",
+            wrongFeedback.comment,
+          )
+        }
+        onCancel={() => setWrongFeedback(undefined)}
+      >
+        <Typography.Paragraph type="secondary">
+          补充原因是可选的，它能帮助管理员更准确地改进知识库和回答质量。
+        </Typography.Paragraph>
+        <Input.TextArea
+          value={wrongFeedback?.comment || ""}
+          onChange={(event) =>
+            setWrongFeedback((value) =>
+              value ? { ...value, comment: event.target.value } : value,
+            )
+          }
+          placeholder="例如：引用与答案不一致、答案遗漏重点、内容不准确……"
+          autoSize={{ minRows: 4, maxRows: 8 }}
+          maxLength={1000}
           showCount
           autoFocus
         />
